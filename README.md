@@ -28,7 +28,7 @@ Paste a YouTube channel link → get the channel's stats, its outlier videos, an
    - optional `RATE_LIMIT_PER_HOUR` (default 8 analyses per visitor per hour)
 4. Deploy. Your site is live at `https://<project-name>.vercel.app`.
 
-If your project name is not `channelcompass`, replace `https://channelcompass.vercel.app` in `sitemap.xml`, `robots.txt` and the `<link rel="canonical">` tags (search and replace across files).
+If your Vercel address changes, replace `https://channel-compass-six.vercel.app` in `sitemap.xml`, `robots.txt` and the `<link rel="canonical">` tags (search and replace across files).
 
 ## 3. Turn on ads
 Open `assets/ads.js` and paste each ad code from your ad network into a slot:
