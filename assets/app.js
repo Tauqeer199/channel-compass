@@ -1,5 +1,6 @@
 {
 const $ = id => document.getElementById(id);
+const t = s => `<span dir="auto">${esc(s)}</span>`;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = n => n == null ? 'Hidden' : Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
 const safeImg = u => /^https:\/\/(yt\d\.ggpht\.com|i\.ytimg\.com|yt\d\.googleusercontent\.com)\//.test(u || '') ? u : '';
@@ -17,15 +18,15 @@ function render(d) {
   const c = d.channel, s = d.stats, a = d.ai;
   const img = safeImg(c.thumb);
   $('chhead').innerHTML = `${img ? `<img src="${esc(img)}" alt="" width="72" height="72">` : ''}
-    <div><h2 style="margin:0">${esc(c.title)}</h2><div class="hint">${esc(a.channel_summary)}</div></div>`;
+    <div><h2 style="margin:0">${esc(c.title)}</h2><div class="hint">${t(a.channel_summary)}</div></div>`;
   $('tiles').innerHTML = [
     [fmt(c.subscribers), 'Subscribers'], [fmt(s.medianViews), 'Typical views per video'],
     [s.uploadsPerWeek, 'Uploads per week'], [s.daysSinceLastUpload ?? '–', 'Days since last upload'],
     [`${s.shorts.count} / ${s.longform.count}`, 'Shorts / long videos (last ' + s.count + ')'],
   ].map(([b, t]) => `<div class="tile"><b>${esc(b)}</b><span>${esc(t)}</span></div>`).join('');
-  $('opp').innerHTML = `<p><b>Audience:</b> ${esc(a.audience)}</p><p><b>Biggest opportunity:</b> ${esc(a.biggest_opportunity)}</p>`;
-  $('pat').innerHTML = a.patterns.map(p => `<li><b>${esc(p.title)}</b>${esc(p.detail)}</li>`).join('') +
-    (a.avoid.length ? `<li><b>Do less of</b>${a.avoid.map(esc).join(' · ')}</li>` : '');
+  $('opp').innerHTML = `<p><b>Audience:</b> ${t(a.audience)}</p><p><b>Biggest opportunity:</b> ${t(a.biggest_opportunity)}</p>`;
+  $('pat').innerHTML = a.patterns.map(p => `<li><b dir="auto">${esc(p.title)}</b>${t(p.detail)}</li>`).join('') +
+    (a.avoid.length ? `<li><b>Do less of</b>${a.avoid.map(t).join(' · ')}</li>` : '');
   const max = Math.max(...s.top.map(v => v.score), 1);
   $('top').innerHTML = s.top.map(v => {
     const t = safeImg(v.thumb);
@@ -35,9 +36,9 @@ function render(d) {
       <div class="bar"><i style="width:${Math.min(100, v.score / max * 100).toFixed(0)}%"></i></div></div></div>`;
   }).join('');
   $('ideas').innerHTML = a.ideas.map((i, n) => `<article class="card idea">
-    <div class="top"><h3>${n + 1}. ${esc(i.title)}</h3><span class="tag ${/high/i.test(i.potential) ? 'hi' : ''}">${esc(i.potential)}</span></div>
-    <p><b>Hook:</b> ${esc(i.hook)}</p><p><b>Why it fits:</b> ${esc(i.why)}</p>
-    <p><b>Format:</b> ${esc(i.format)}</p><p><b>Thumbnail:</b> ${esc(i.thumbnail)}</p>
+    <div class="top"><h3 dir="auto">${n + 1}. ${esc(i.title)}</h3><span class="tag ${/high/i.test(i.potential) ? 'hi' : ''}">${esc(i.potential)}</span></div>
+    <p><b>Hook:</b> ${t(i.hook)}</p><p><b>Why it fits:</b> ${t(i.why)}</p>
+    <p><b>Format:</b> ${t(i.format)}</p><p><b>Thumbnail:</b> ${t(i.thumbnail)}</p>
     <p><b>Keywords:</b> ${esc((i.keywords || []).join(', '))}</p></article>`).join('');
   $('out').style.display = 'block';
   window.loadAd && loadAd('results');
