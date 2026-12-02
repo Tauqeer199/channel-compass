@@ -164,24 +164,48 @@ function normalizeAi(x) {
   };
 }
 
+// Parse JSON even when wrapped in code fences, prefixed with text, or with trailing junk.
+function parseLoose(text) {
+  const t = String(text || '').replace(/^\s*```(json)?/i, '').replace(/```\s*$/, '').trim();
+  try { return JSON.parse(t); } catch {}
+  const a = t.search(/[\[{]/), b = Math.max(t.lastIndexOf('}'), t.lastIndexOf(']'));
+  if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch {} }
+  return undefined;
+}
+
 async function gemini(prompt) {
-  const models = [process.env.GEMINI_MODEL, 'gemini-flash-lite-latest', 'gemini-flash-latest'].filter(Boolean);
+  const deadline = Date.now() + 52000;
+  const models = [process.env.GEMINI_MODEL, 'gemini-flash-lite-latest', 'gemini-flash-lite-latest', 'gemini-flash-latest'].filter(Boolean);
   let lastErr;
   for (const model of models) {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    const left = deadline - Date.now();
+    if (left < 8000) break;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), Math.min(left - 3000, 35000));
+    let r;
+    try {
+      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+      signal: ctrl.signal,
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
       body: JSON.stringify({
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: { responseMimeType: 'application/json', temperature: 0.8 },
+        generationConfig: { responseMimeType: 'application/json', temperature: 0.7, maxOutputTokens: 8192 },
       }),
     });
+    } catch (e) {
+      clearTimeout(timer);
+      console.error('Gemini timeout/network', model, e.name);
+      lastErr = new UserError('The AI took too long to answer. Please try again.', 504);
+      continue;
+    }
+    clearTimeout(timer);
     const j = await r.json().catch(() => ({}));
     if (r.ok) {
       const text = (j.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('');
       let parsed;
-      try { parsed = JSON.parse(text.replace(/^\s*```(json)?/i, '').replace(/```\s*$/, '').trim()); }
-      catch { console.error('Gemini non-JSON', model, text.slice(0, 300)); lastErr = new Error('AI returned invalid JSON'); continue; }
+      parsed = parseLoose(text);
+      if (parsed === undefined) { console.error('Gemini non-JSON', model, text.length, text.slice(-200)); lastErr = new UserError('The AI answer was incomplete. Please try again.', 502); continue; }
       const ai = normalizeAi(parsed);
       if (ai.ideas.length) return ai;
       console.error('Gemini empty ideas', model, text.slice(0, 500));
@@ -257,4 +281,4 @@ async function handler(req, res) {
 }
 
 module.exports = handler;
-module.exports._test = { normalizeAi, parseChannelUrl, isoToSeconds, computeStats, analyze, cache, hits };
+module.exports._test = { parseLoose, normalizeAi, parseChannelUrl, isoToSeconds, computeStats, analyze, cache, hits };
