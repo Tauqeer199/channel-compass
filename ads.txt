@@ -1,0 +1,1 @@
+# Paste the ads.txt line(s) your ad network gives you here (e.g. Google AdSense after approval).

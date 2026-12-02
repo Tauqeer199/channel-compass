@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Channel Compass – Free YouTube Video Idea Generator from Your Channel Data</title>
+<meta name="description" content="Paste your YouTube channel link and get 10 video ideas based on your own top-performing videos. Free, no sign-up.">
+<link rel="canonical" href="https://channelcompass.vercel.app/">
+<meta property="og:title" content="Channel Compass – Free YouTube Video Idea Generator from Your Channel Data">
+<meta property="og:description" content="Paste your YouTube channel link and get 10 video ideas based on your own top-performing videos. Free, no sign-up.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://channelcompass.vercel.app/">
+<meta name="theme-color" content="#2b1740">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/ads.js"></script>
+</head>
+<body>
+<header class="nav"><div class="wrap">
+<a class="logo" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="#ff4b33" stroke-width="3"/><path d="M16 6l4 10-4 10-4-10z" fill="#fff"/><circle cx="16" cy="16" r="2.4" fill="#ff4b33"/></svg>Channel Compass</a>
+<nav class="links" aria-label="Main"><a href="/" aria-current=page>Analyzer</a><a href="/guides/">Guides</a><a href="/about/">About</a><a href="/contact/">Contact</a></nav>
+</div></header>
+
+<section class="hero band"><div class="wrap">
+<h1>Paste your YouTube channel. Get 10 video ideas made for it.</h1>
+<p>Channel Compass reads your latest 50 uploads, finds which videos beat your usual views, and turns those patterns into new video ideas, with hooks, thumbnails and keywords. Free, no sign-up.</p>
+</div></section>
+<main class="band lift" style="padding-top:0"><div class="wrap">
+<section class="card">
+<form class="tool" id="f">
+<div><label for="url">YouTube channel link</label>
+<input id="url" required inputmode="url" autocomplete="off" placeholder="https://www.youtube.com/@yourchannel"></div>
+<div><label for="goal">Main goal</label><select id="goal"><option>More views</option><option>More subscribers</option><option>Longer watch time</option><option>Sponsorships and income</option></select></div>
+<div><label for="lang">Language of ideas</label><select id="lang"><option>English</option><option>Urdu</option><option>Hindi</option><option>Arabic</option><option>Spanish</option><option>Portuguese</option><option>Indonesian</option><option>Turkish</option></select></div>
+<div class="full row"><button id="go" type="submit">Analyze channel</button>
+<span class="hint">Works with links like youtube.com/@name or youtube.com/channel/UC…</span>
+<span id="status" role="status" aria-live="polite"></span></div>
+</form>
+<div id="loading">
+<ul class="steps" id="steps"><li>Finding the channel</li><li>Reading the latest 50 videos</li><li>Comparing views and spotting patterns</li><li>Writing your video ideas</li></ul>
+<div class="ad" data-ad="loading" data-lazy></div>
+</div>
+</section>
+
+<section id="out">
+<div class="card">
+<div class="chhead" id="chhead"></div>
+<div class="tiles" id="tiles"></div>
+<div id="opp" style="margin-top:16px"></div>
+</div>
+<div class="grid2">
+<div class="card"><h2>What's working</h2><ul class="pat" id="pat"></ul></div>
+<div class="card"><h2>Top videos vs your typical video</h2><div id="top"></div></div>
+</div>
+<div class="ad" data-ad="results" data-lazy></div>
+<div style="margin-top:28px">
+<div class="row" style="justify-content:space-between;margin-bottom:10px">
+<h2 style="margin:0">Your next 10 video ideas</h2>
+<div class="row"><button id="copy" class="ghost" type="button">Copy all ideas</button><button id="again" class="ghost" type="button">Analyze another channel</button></div>
+</div>
+<div class="ideas" id="ideas"></div>
+</div>
+</section>
+
+<section style="margin-top:56px">
+<h2>How it works</h2>
+<div class="how">
+<div class="card"><div class="n">1</div><h3>We read your channel</h3><p>Using YouTube's official data, we pull your latest 50 public uploads: views, length, upload dates and titles.</p></div>
+<div class="card"><div class="n">2</div><h3>We find your outliers</h3><p>Each video is compared with your typical (median) views, so you see what truly beats your normal, not just your oldest hits.</p></div>
+<div class="card"><div class="n">3</div><h3>You get a plan</h3><p>AI turns those patterns into 10 specific ideas with a hook, thumbnail concept and search keywords for each.</p></div>
+</div>
+</section>
+
+<section style="margin-top:48px">
+<h2>Guides for creators</h2>
+<div class="cards3" id="guides-list"><a class="card" href="/guides/find-youtube-video-ideas/"><h3>How to find YouTube video ideas that actually get views</h3><p>A simple, data-first method for choosing your next YouTube video: start from your own outliers, not from guesses.</p></a><a class="card" href="/guides/youtube-outlier-videos/"><h3>Typical views and outliers: reading your YouTube numbers the right way</h3><p>Why median views matter more than total views, and how to spot which of your videos are real outliers.</p></a><a class="card" href="/guides/youtube-titles-thumbnails/"><h3>YouTube titles and thumbnails: 9 rules for more clicks</h3><p>Practical rules for writing YouTube titles and designing thumbnails that earn clicks without clickbait.</p></a></div>
+</section>
+</div></main>
+
+<footer class="band"><div class="wrap">
+<span>© 2026 Channel Compass. Built by <a href="https://owasofttechnologies.com/">Owasoft Technologies</a>. Not affiliated with YouTube or Google.</span>
+<nav><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/about/">About</a><a href="/contact/">Contact</a></nav>
+</div></footer>
+<script src="/assets/app.js"></script>
+</body>
+</html>

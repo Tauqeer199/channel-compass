@@ -1,0 +1,7 @@
+{
+  "name": "channel-compass",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Paste a YouTube channel link, get video ideas based on its own data.",
+  "engines": { "node": ">=18" }
+}
