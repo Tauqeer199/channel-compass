@@ -130,6 +130,40 @@ Return ONLY JSON:
 Give 3-5 patterns and exactly 10 ideas, best first.`;
 }
 
+// Accepts the shapes Gemini sometimes returns: the object itself, an array around it,
+// the object nested under one key, or keys in a different case / naming.
+function normalizeAi(x) {
+  if (Array.isArray(x)) {
+    const obj = x.find(o => o && typeof o === 'object' && !Array.isArray(o) && Object.keys(o).some(k => /idea/i.test(k)));
+    x = obj || (x.every(o => o && o.title) ? { ideas: x } : x[0] || {});
+  }
+  if (!x || typeof x !== 'object') x = {};
+  const findKey = (o, re) => Object.keys(o).find(k => re.test(k));
+  if (!findKey(x, /idea/i)) {
+    for (const v of Object.values(x)) if (v && typeof v === 'object' && !Array.isArray(v) && findKey(v, /idea/i)) { x = v; break; }
+  }
+  const get = re => { const k = findKey(x, re); return k ? x[k] : undefined; };
+  const arr = v => Array.isArray(v) ? v : [];
+  const str = v => typeof v === 'string' ? v : '';
+  const ideas = arr(get(/idea/i)).filter(i => i && typeof i === 'object').map(i => {
+    const g = re => { const k = Object.keys(i).find(k => re.test(k)); return k ? i[k] : ''; };
+    const kw = g(/keyword|tag/i);
+    return {
+      title: str(g(/^title|video_?title/i)) || str(g(/title/i)),
+      hook: str(g(/hook/i)), why: str(g(/why|reason/i)), format: str(g(/format/i)),
+      thumbnail: str(g(/thumb/i)), potential: str(g(/potential|rating/i)) || 'Medium',
+      keywords: Array.isArray(kw) ? kw.map(String) : str(kw).split(',').map(s => s.trim()).filter(Boolean),
+    };
+  }).filter(i => i.title);
+  return {
+    channel_summary: str(get(/summary/i)), audience: str(get(/audience/i)),
+    biggest_opportunity: str(get(/opportunit/i)),
+    patterns: arr(get(/pattern/i)).map(p => typeof p === 'string' ? { title: p, detail: '' } : { title: str(p.title), detail: str(p.detail || p.description) }),
+    avoid: arr(get(/avoid/i)).map(a => typeof a === 'string' ? a : str(a.title || a.detail)),
+    ideas,
+  };
+}
+
 async function gemini(prompt) {
   const models = [process.env.GEMINI_MODEL, 'gemini-flash-lite-latest', 'gemini-flash-latest'].filter(Boolean);
   let lastErr;
@@ -144,9 +178,15 @@ async function gemini(prompt) {
     });
     const j = await r.json().catch(() => ({}));
     if (r.ok) {
-      const text = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
-      try { return JSON.parse(text.replace(/^```(json)?|```$/g, '').trim()); }
-      catch { lastErr = new Error('AI returned invalid JSON'); continue; }
+      const text = (j.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('');
+      let parsed;
+      try { parsed = JSON.parse(text.replace(/^\s*```(json)?/i, '').replace(/```\s*$/, '').trim()); }
+      catch { console.error('Gemini non-JSON', model, text.slice(0, 300)); lastErr = new Error('AI returned invalid JSON'); continue; }
+      const ai = normalizeAi(parsed);
+      if (ai.ideas.length) return ai;
+      console.error('Gemini empty ideas', model, text.slice(0, 500));
+      lastErr = new Error('AI returned no ideas');
+      continue;
     }
     lastErr = new Error(`Gemini ${model} ${r.status}: ${j?.error?.message || ''}`);
     if (r.status === 429) lastErr = new UserError('We are getting a lot of requests right now. Please try again in a few minutes.', 429);
@@ -217,4 +257,4 @@ async function handler(req, res) {
 }
 
 module.exports = handler;
-module.exports._test = { parseChannelUrl, isoToSeconds, computeStats, analyze, cache, hits };
+module.exports._test = { normalizeAi, parseChannelUrl, isoToSeconds, computeStats, analyze, cache, hits };
